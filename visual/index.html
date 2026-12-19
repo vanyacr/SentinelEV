@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelEV · Drive console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="35" height="39" viewBox="0 0 36 40" fill="none"><path d="M18 2 33 8v11q0 10-15 19Q3 29 3 19V8Z" stroke="currentColor" stroke-width="2.8"/><path fill="currentColor" d="M21 8 10 22h7l-2 10 11-15h-7Z"/></svg>Sentinel<span>EV</span></div>
+<nav aria-label="Dashboard mode">
+<button data-mode="drive"><i data-i="wheel"></i>Live Drive</button>
+<button data-mode="present"><i data-i="screen"></i>Presentation</button>
+<button data-mode="cases"><i data-i="sliders"></i>Scenarios</button>
+</nav>
+<div class="tools"><span id="status">Ready</span><button id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><i data-i="expand"></i></button></div>
+</div></header>
+<main class="wrap">
+<section id="choices" hidden>
+<select id="scenario" aria-label="Select scenario"></select><p id="description"></p><button id="jump">Jump to event</button>
+</section>
+<section class="primary">
+<article class="cockpit">
+<div class="scene"><div class="car"></div><div id="hazard" hidden></div>
+<div class="gauge">
+<svg id="dial" viewBox="0 0 300 245" aria-hidden="true"></svg>
+<div class="readout"><strong id="speed">0</strong><small>km/h</small></div>
+<b id="state"></b></div>
+<div id="sound"><i data-i="music"></i><span id="media"></span></div>
+</div>
+<div class="metrics">
+<div><label><i data-i="target"></i>Target speed</label><strong id="target"></strong> km/h</div>
+<div><label><i data-i="pulse"></i>PWM duty</label><strong id="pwm"></strong> %</div>
+<div><label><i data-i="battery"></i>Battery</label><strong id="soc"></strong> % <span class="meter"><span id="charge"></span></span></div>
+<div><label><i data-i="bolt"></i>Regen</label><strong id="regen"></strong> %</div>
+</div>
+</article>
+<article class="route">
+<h2><i data-i="map"></i>Route map <small id="routeStatus"></small></h2>
+<svg id="map" viewBox="0 0 258 226" aria-label="Eight by eight A-star route"></svg>
+<div class="key"><span><u></u>Vehicle</span><span><u></u>Goal</span><span><u></u>Blocked</span><span><u></u>Closed</span></div>
+</article>
+</section>
+<section id="lesson" hidden aria-live="polite">
+<div><label id="mission"></label><h3 id="topic"></h3></div><p id="explain"></p><button id="continue">Continue →</button>
+</section>
+<section class="secondary">
+<article class="graph">
+<h2><i data-i="chart"></i>Telemetry <small><em></em>km/h <em></em>SOC %</small></h2>
+<svg id="chart" viewBox="0 0 460 155" preserveAspectRatio="none" aria-label="Speed in km/h and battery charge in percent over time"></svg>
+</article>
+<article class="systems">
+<h2><i data-i="cpu"></i>Vehicle systems</h2>
+<div id="systems"></div>
+</article>
+<article class="history">
+<h2><i data-i="log"></i>Event log<button id="allEvents">View all</button></h2>
+<div id="events"></div>
+</article>
+</section>
+<section class="player">
+<div class="actions">
+<button id="restart" title="Restart" aria-label="Restart"><i data-i="restart"></i></button>
+<button id="play" aria-label="Play"></button>
+<button id="next" title="Next event" aria-label="Next event"><i data-i="next"></i></button>
+</div>
+<div class="track"><div class="time"><strong id="time">00:00</strong> / 01:10 <span id="now"></span></div>
+<div class="slider"><input id="seek" type="range" min="0" max="70" step="1" value="0" aria-label="Drive time"><div id="markers"></div></div></div>
+<select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</section>
+<footer><span>SentinelEV &nbsp; / &nbsp; C11 simulation replay</span><span id="location"></span></footer>
+</main>
+<dialog id="log"><h2>Safety priority<button id="close" aria-label="Close">✕</button></h2><p id="details"></p><div id="priority"></div><h2>Event log</h2><div id="rows"></div></dialog>
+<script src="telemetry.js"></script><script src="model.js"></script><script src="app.js"></script>
+</body>
+</html>
