@@ -3,6 +3,7 @@
 
 #include "platform.h"
 
+int telemetry_write(FILE *out, const Vehicle *v, double used, double recovered);
 int drive_live(const char *path, double soc);
 const char *decision_reason(const Vehicle *v);
 const char *state_name(VehicleState state);
