@@ -28,7 +28,7 @@ root. The wrapper changes to that root, builds and captures stdout. An invalid
 scenario fails before fork. Check the exit code before using logs from any run.
 
 - Normal mode prints a transcript. In an interactive terminal --live displays
-  15 ANSI screens about a second apart and keeps a plain transcript. Without a
+  one frame per second from 0 through 70 and logs every five seconds. Without a
   terminal the wrapper falls back to plain output. Wall time only paces the view.
 - logs/output.log contains the most recent wrapper transcript. The previous
   transcript moves to logs/previous.log. logs/events.log contains every decision,

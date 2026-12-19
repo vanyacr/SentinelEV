@@ -13,7 +13,7 @@ range and temperature groups. Explain 71 decisions over 70 elapsed intervals.
 
 ## 01:00–02:00 · Vaishnavi · Start and explain the screen
 
-Run `./run.sh --live`. The fifteen screens take about fifteen seconds.
+Run `./run.sh --live`. The dashboard refreshes every second for 70 seconds.
 Call out initial CRUISE with 40 requested, music on and actual speed still
 zero. Show `head -13 logs/output.log`. The live display has color.
 The transcript is plain. Hand over to Vanya to explain why speeds differ.

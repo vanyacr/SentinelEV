@@ -95,11 +95,18 @@ static int position(FILE *out, const Route *route)
 
 int dashboard_write(const Vehicle *v, FILE *out)
 {
+    if (v && out && v->tick % 5)
+        return 0;
+    return dashboard_frame(v, out);
+}
+
+int dashboard_frame(const Vehicle *v, FILE *out)
+{
     if (!v || !out || v->route.current.row >= GRID_SIZE || v->route.current.col >= GRID_SIZE) {
         errno = EINVAL;
         return -1;
     }
-    if (v->tick > LAST_TICK || v->tick % 5)
+    if (v->tick > LAST_TICK)
         return 0;
 
     const CanStats *s = &v->can;

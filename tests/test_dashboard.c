@@ -1,5 +1,5 @@
 #define _XOPEN_SOURCE 700
-#include "platform.h"
+#include "../src/drive.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -21,14 +21,15 @@ static void plain(const Vehicle *v, const char *expected)
     free(text);
 }
 
-static void schedule(void)
+static void schedule(bool live)
 {
     Vehicle v = VEHICLE_INITIALIZER;
     FILE *out = tmpfile();
     assert(out);
     for (unsigned t = 0; t <= 75; ++t) {
         v.tick = t;
-        assert(dashboard_write(&v, out) == 0);
+        int result = live ? dashboard_frame(&v, out) : dashboard_write(&v, out);
+        assert(result == 0);
     }
     rewind(out);
     unsigned count = 0;
@@ -37,9 +38,9 @@ static void schedule(void)
         assert(!strchr(line, '\033'));
         unsigned tick;
         if (sscanf(line, "SentinelEV | t=%u", &tick) == 1)
-            assert(tick == 5 * count++);
+            assert(tick == (live ? 1 : 5) * count++);
     }
-    assert(count == 15 && fclose(out) == 0);
+    assert(count == (live ? 71u : 15u) && fclose(out) == 0);
 }
 
 static void terminal(const Vehicle *v)
@@ -61,7 +62,8 @@ int main(int argc, char **argv)
     Vehicle v = VEHICLE_INITIALIZER;
     if (argc == 2 && !strcmp(argv[1], "--preview"))
         return dashboard_write(&v, stdout) == 0 ? 0 : 1;
-    schedule();
+    schedule(false);
+    schedule(true);
     terminal(&v);
     plain(&v, "STOPPED");
     plain(&v, "coolant unavailable");

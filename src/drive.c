@@ -141,6 +141,10 @@ static int run(const char *path, double soc, FILE *live)
     gps = fopen("logs/gps.csv", "w");
     if (!gps)
         goto failed;
+    struct timespec next;
+    component = "live clock";
+    if (live && clock_gettime(CLOCK_REALTIME, &next) < 0)
+        goto failed;
     for (uint32_t t = 0; t <= LAST_TICK; ++t) {
         v.tick = t;
         v.clear_requested = false;
@@ -167,17 +171,25 @@ static int run(const char *path, double soc, FILE *live)
             goto failed;
         if (t % 5 == 0) {
             component = "dashboard or GPS";
-            if (dashboard_write(&v, stdout) < 0 || gps_write(&v, gps) < 0)
+            if ((live != stdout && dashboard_write(&v, stdout) < 0) || gps_write(&v, gps) < 0)
                 goto failed;
-            if (live) {
-                if ((live != stdout && dashboard_write(&v, live) < 0) ||
-                    (t == 60 && (obd(&v, live) < 0 || fflush(live) == EOF)))
+        }
+        if (live) {
+            component = "live dashboard";
+            if (dashboard_frame(&v, live) < 0 ||
+                (t == 60 && (obd(&v, live) < 0 || fflush(live) == EOF)))
+                goto failed;
+            /* Pace the display against wall time, independent of IPC timeouts. */
+            if (t < LAST_TICK) {
+                ++next.tv_sec;
+                int rc;
+                do {
+                    rc = clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &next, NULL);
+                } while (rc == EINTR);
+                if (rc) {
+                    errno = rc;
                     goto failed;
-                /* Presentation delay only, outside the transaction deadline. */
-                struct timespec pause = {.tv_sec = 1};
-                while (nanosleep(&pause, &pause) < 0)
-                    if (errno != EINTR)
-                        goto failed;
+                }
             }
         }
     }

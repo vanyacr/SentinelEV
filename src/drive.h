@@ -4,6 +4,7 @@
 #include "platform.h"
 
 int drive_live(const char *path, double soc);
+int dashboard_frame(const Vehicle *v, FILE *out);
 const char *decision_reason(const Vehicle *v);
 const char *state_name(VehicleState state);
 int events_start(void);
