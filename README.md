@@ -86,3 +86,12 @@ for wire fields, arbitration and errors.
 The original project brief, foundation contract and earlier branch reports are
 retained as historical records. Their startup-only statements refer to the earlier
 milestones. Use this README and the final reports for the integrated application.
+
+## Optional graphical cockpit
+
+Run `bash dashboard.sh` in Ubuntu, then open [the local cockpit](http://127.0.0.1:8787/).
+The default ECU run opens paused at tick zero. **Run ECU** executes a fresh drive.
+Play, pause and seeking affect recorded playback only. The browser needs no
+internet connection. The original `bash run.sh` remains independent.
+
+See the [dashboard guide](dashboard/README.md) and [Monday demo](dashboard/MONDAY.md).
