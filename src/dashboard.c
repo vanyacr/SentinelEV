@@ -1,11 +1,42 @@
+#include "drive.h"
 #include "platform.h"
 #include "gps.h"
 
 #include <errno.h>
 #include <inttypes.h>
 #include <unistd.h>
+/* Explain the selected state, even on the tick SOC crosses its threshold. */
+const char *decision_reason(const Vehicle *v)
+{
+    if (v->warnings & WARN_BATTERY) return "battery fault";
+    if (v->warnings & WARN_STALE) return "stale input";
+    if (v->state == BRAKE) return "obstacle TTC below 2 s";
+    if (v->state == SLOW)
+        return v->warnings & WARN_V2V ? "V2V cap 20" : "low SOC cap 30";
+    if (v->state == CRUISE) return "driver request";
+    return v->requested_kmh == 0 ? "zero request" : "stopped";
+}
 
-static const char *state_name(VehicleState state)
+static int diagnostics(FILE *out, const Vehicle *v)
+{
+    if (fprintf(out, "Decision %s  |  request %.2f km/h\n", decision_reason(v),
+                v->requested_kmh) < 0)
+        return -1;
+    if (v->ttc_valid) {
+        if (fprintf(out, "Obstacle fused %.2f m  |  TTC %.4f s\n", v->fused_m, v->ttc_s) < 0)
+            return -1;
+    } else if (fputs("Obstacle TTC unavailable\n", out) == EOF)
+        return -1;
+    if (fputs(v->faults ? "DTC     " : "DTC      none", out) == EOF)
+        return -1;
+    for (const Dtc *d = v->faults; d; d = d->next)
+        if (fprintf(out, " %s", d->code) < 0)
+            return -1;
+    return fputc('\n', out);
+}
+
+
+const char *state_name(VehicleState state)
 {
     switch (state) {
     case STOPPED: return "STOPPED";
@@ -88,6 +119,7 @@ int dashboard_write(const Vehicle *v, FILE *out)
         temperature(out, v->sensors.battery_c, v->tick) < 0 ||
         fprintf(out, "\nMusic    %s  |  fan %s\nWarnings ", media, v->fan_on ? "on" : "off") < 0 ||
         warnings(out, v->warnings) < 0 || fputc('\n', out) == EOF ||
+        diagnostics(out, v) < 0 ||
         position(out, &v->route) < 0 ||
         fprintf(out, "\nGPS      %u.%04u, %u.%04u\n"
                 "CAN      accepted %" PRIu32 "  |  rejected %" PRIu64 "\n"

@@ -1,3 +1,4 @@
+#include "drive.h"
 #include "scenario.h"
 #include "v2v.h"
 #include "can.h"
@@ -219,8 +220,11 @@ static int receive_batch(Platform *p, Vehicle *v, Deadline end)
         rc = ipc_read(p->frames_fd, wire, sizeof wire, end);
         if (rc != 0)
             return rc == 1 ? fail(EPIPE) : -1;
-        if (can_decode(&frame, wire, sizeof wire) < 0 ||
-            platform_dispatch(p, v, &frame) < 0)
+        if (can_decode(&frame, wire, sizeof wire) < 0)
+            return -1;
+        CanStats before = v->can;
+        int outcome = platform_dispatch(p, v, &frame);
+        if (outcome < 0 || record_frame(v, &before, &frame, outcome) < 0)
             return -1;
     }
     if (p->udp_fd >= 0 && v2v_receive(p->udp_fd, datagrams - received, end, &brake) < 0)
