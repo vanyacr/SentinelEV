@@ -1,0 +1,11 @@
+/build/
+/logs/*
+!/logs/.gitkeep
+*.o
+*.d
+*.gcda
+*.gcno
+*.gcov
+/core
+/core.*
+/gps.csv
