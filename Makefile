@@ -28,7 +28,7 @@ test-integration: $(BIN)
 	bash tests/integration.sh $(BIN)
 
 clean:
-	rm -f $(BIN) $(CONTROL_TEST) $(CAN_TEST) $(PLATFORM_TEST) $(REPLAY_TEST) $(NAV_TEST) $(DASH_TEST) $(BURST_TEST)
+	rm -f $(BIN) $(CONTROL_TEST) $(CAN_TEST) $(PLATFORM_TEST) $(REPLAY_TEST) $(NAV_TEST) $(DASH_TEST) $(BURST_TEST) build/dashboard-server
 
 $(CAN_TEST): tests/test_can.c src/can.c src/can.h include/platform.h include/vehicle.h Makefile
 	mkdir -p build
@@ -80,3 +80,10 @@ $(CONTROL_TEST): tests/test_control.c $(CONTROL) include/control.h include/vehic
 
 test-control: $(CONTROL_TEST)
 	./$(CONTROL_TEST)
+
+.PHONY: gui
+gui: $(BIN) build/dashboard-server
+
+build/dashboard-server: dashboard/server.c Makefile
+	mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) dashboard/server.c $(LDFLAGS) $(LDLIBS) -o $@
