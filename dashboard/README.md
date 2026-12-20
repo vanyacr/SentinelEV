@@ -24,12 +24,11 @@ Opening index.html as a local file cannot execute the ECU.
 
 ### Copy to Vanya's laptop without GitHub
 
-On the tested GUI branch, run the following from the project root. Copy the
-resulting archive to the other laptop's Windows Downloads folder.
+Run this command from the project root to package the committed release. Copy the resulting archive to the other laptop's Windows Downloads folder.
 
 ```bash
 mkdir -p build
-git archive --prefix=SentinelEV/ -o build/SentinelEV-dashboard.tar.gz HEAD
+git archive --prefix=SentinelEV/ -o build/SentinelEV-release.tar.gz HEAD
 ```
 
 On the second laptop, install the tools above, then extract into a **new** directory.
@@ -37,7 +36,7 @@ Replace WINDOWS_USER with that laptop's Windows account folder.
 
 ```bash
 mkdir ~/sentinel-demo && cd ~/sentinel-demo
-tar -xzf /mnt/c/Users/WINDOWS_USER/Downloads/SentinelEV-dashboard.tar.gz
+tar -xzf /mnt/c/Users/WINDOWS_USER/Downloads/SentinelEV-release.tar.gz
 cd SentinelEV
 bash dashboard.sh
 ```
@@ -71,10 +70,14 @@ bash dashboard.sh
 
 ## Editor
 
-Choose **Editor** to copy the selected file. **New CSV** starts a header.
+Choose **Editor** to copy the selected file. Load one of eight examples to
+replace the draft and its starting charge. Select **Edit**, change the labelled
+values and select **Save event**. Delete removes one row. **Reset editor**
+restores the file and SOC from when the editor opened. Select **Guide** in the
+player to seek by mission. Missing observations are labelled explicitly. **New CSV** starts a header.
 Use the event selector, tick and space-separated arguments, or edit the preview.
 Add event inserts after existing events at the same tick. Download saves the
-preview, including any unsaved edits. Set SOC before opening the editor.
+preview, including any unsaved edits. Check the SOC field inside the editor before running.
 Run the custom CSV to validate through the real C parser and begin playback.
 The last successful custom input remains in the tab until reload.
 
@@ -143,7 +146,9 @@ of filtering. Original files remain unchanged.
   Set PORT in both terminals if changed. The test deliberately triggers a
   malformed CSV response and a network failure. Neither should crash the page.
 
-## Verification record on the development host
+## Original GUI verification record on the development host
+
+See [final polish verification](../docs/presentation/VERIFICATION.md) for the expanded tests and stress results.
 
 * Baseline and final GCC C11 builds passed without warnings. Integrated smoke,
   16 integration groups and six unit suites passed in normal and instrumented

@@ -1,6 +1,6 @@
 # SentinelEV
 
-A two-process C11 electric vehicle simulation for the PES University SmartEV Challenge.
+A two-process C11 electric vehicle simulation for the Wipro Automotive SmartEV Challenge.
 Vaishnavi Mudhole and Vanya integrate CAN-style sensor input, vehicle control, fault
 handling and A* navigation over 71 observations. Educational software only.
 Do not use this model to control a real vehicle.
@@ -95,3 +95,12 @@ Play, pause and seeking affect recorded playback only. The browser needs no
 internet connection. The original `bash run.sh` remains independent.
 
 See the [dashboard guide](dashboard/README.md) and [Monday demo](dashboard/MONDAY.md).
+
+### Presentation preparation
+
+1. [Project study guide](PROJECT_STUDY_GUIDE.md) covers architecture, missions, source and results.
+2. [Viva and surprise round](VIVA_AND_SURPRISE_GUIDE.md) contains 40 answers and 15 executable examples.
+3. [Presentation guide](PRESENTATION_GUIDE.md) includes ten-minute and five-minute scripts and a revision sheet.
+
+In the browser use **Help** for the glossary and **Guide** to jump to observed events.
+For detailed source references and earlier checks see [presentation notes](docs/presentation/VERIFICATION.md).
