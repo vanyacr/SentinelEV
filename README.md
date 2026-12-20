@@ -89,7 +89,22 @@ milestones. Use this README and the final reports for the integrated application
 
 ## Optional graphical cockpit
 
-Run `bash dashboard.sh` in Ubuntu, then open [the local cockpit](http://127.0.0.1:8787/).
+For a fresh checkout on Ubuntu or Ubuntu under WSL2, run these commands from
+your home directory. Use a new folder so an existing checkout stays untouched.
+
+```bash
+sudo apt update
+sudo apt install -y git build-essential bash
+git clone --single-branch --branch feature/final-polish https://github.com/vanyacr/SentinelEV.git SentinelEV-final
+cd SentinelEV-final
+bash dashboard.sh
+```
+
+Keep the terminal open and visit [the local cockpit](http://127.0.0.1:8787/) in
+Chrome or Edge on the same laptop. If that port is busy, run
+`PORT=8790 bash dashboard.sh` and open http://127.0.0.1:8790/.
+Stop with Ctrl+C. For later runs use `bash dashboard.sh` from the checkout.
+Node and browser automation packages are only needed for optional browser tests.
 The default ECU run opens paused at tick zero. **Run ECU** executes a fresh drive.
 Play, pause and seeking affect recorded playback only. The browser needs no
 internet connection. The original `bash run.sh` remains independent.
