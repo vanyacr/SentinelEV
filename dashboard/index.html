@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d14">
+<title>SentinelEV · Digital cockpit</title>
+<link rel="icon" href="/dashboard/car.svg">
+<link rel="stylesheet" href="/dashboard/style.css">
+<script type="module" src="/dashboard/app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M3 11 24 2l21 9-3 7-18-8-12 5 26 11-2 8-12 12L9 32l-1-6 12 5 4 5 6-6L6 20z"/></svg>
+ <div><strong>SENTINEL<span>EV</span></strong><small>Safety-Aware Electric Vehicle Control Unit</small></div></div>
+ <nav id="nav" aria-label="Dashboard pages">
+ <button data-page="cockpit" class="selected"><i data-i="dial"></i>Cockpit</button>
+ <button data-page="systems"><i data-i="chip"></i>Systems</button>
+ <button data-page="analytics"><i data-i="chart"></i>Analytics</button>
+ <button data-page="review"><i data-i="list"></i>Missions</button>
+ </nav>
+ <div class="headerRight"><button id="learn" aria-label="Help">?<span> Help</span></button><button id="present" title="Presentation mode (P)" aria-label="Presentation mode" aria-pressed="false"><i data-i="present"></i><span>Present</span></button>
+ <button id="full" class="square" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen"><i data-i="full"></i></button></div>
+</header>
+<main>
+ <div id="toolbar">
+ <div class="project"><strong>Wipro Automotive <span>— SmartEV Challenge</span></strong><b id="team">Vaishnavi Mudhole · Vanya</b><small id="source" aria-live="polite">Loading ECU recording…</small></div>
+ <form id="runner">
+ <label>Scenario<select id="scenario" required aria-label="Scenario">
+ <option value="default">Default drive</option><option value="low-battery">Low battery</option>
+ <option value="sensor-failure">Sensor failure</option><option value="combined-faults">Combined faults</option>
+ <option value="priority">Safety priority</option><option value="thresholds">Thresholds</option>
+ <option value="no-path">No path</option><option value="malformed">Malformed CSV</option>
+ <option value="custom" hidden>Custom scenario</option>
+ </select></label>
+ <label>Initial SOC <span class="socInput"><input required type="number" id="initial" min="0" max="100" step="any" value="80" aria-label="Initial SOC">%</span></label>
+ <button id="edit" type="button" title="Build a surprise scenario"><i data-i="edit"></i>Editor</button>
+ <button id="run" class="primary"><i data-i="bolt"></i>Run ECU</button>
+ </form>
+ </div>
+ <div id="error" role="alert" hidden></div>
+ <noscript>Enable browser JavaScript to inspect the recorded ECU data.</noscript>
+ <div id="workspace" hidden>
+ <section id="cockpit">
+ <div class="panels">
+  <article class="cluster">
+   <h2><i data-i="dial"></i>Powertrain <b class="badge" id="state"></b></h2>
+   <div class="gauge"><svg id="dial" viewBox="0 0 340 268" aria-label="Actual speed gauge"></svg></div>
+   <div id="speeds" class="readings"></div>
+   <div id="charge"></div>
+  </article>
+  <article id="assistance">
+   <h2><i data-i="radar"></i>Driver assistance<b id="detection" class="badge"></b></h2>
+   <div id="scene">
+    <svg viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="road" x2="0" y2="1"><stop stop-color="#102035"/><stop offset="1" stop-color="#1b3550"/></linearGradient>
+      <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#0898ed" stop-opacity=".1"/><stop offset=".6" stop-color="#49dfff"/><stop offset="1" stop-color="#006ee8"/></linearGradient>
+      <radialGradient id="light"><stop stop-color="#368fff" stop-opacity=".5"/><stop offset="1" stop-color="#2385ff" stop-opacity="0"/></radialGradient>
+      <pattern id="dots" width="12" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#52bcfe" opacity=".25"/></pattern>
+     </defs>
+     <path d="M0 20H600V320H0Z" fill="url(#dots)"/>
+     <ellipse cx="300" cy="58" rx="300" ry="65" fill="url(#light)"/>
+     <path d="M260 35H340L600 320H0Z" fill="url(#road)"/>
+     <g stroke="url(#edge)" fill="none">
+      <path d="M260 35 0 320 M340 35 600 320" stroke-width="3"/>
+      <path d="M254 35 -30 320 M346 35 630 320" opacity=".5"/>
+      <path d="M228 35 -320 320 M372 35 920 320" stroke-width="2" opacity=".5"/>
+     </g>
+     <path d="M268 35 55 320 M332 35 545 320" stroke="#c6e7ff" opacity=".7" stroke-width="4" stroke-dasharray="22 18" fill="none"/>
+     <g id="scan"><path d="M300 255 120 118Q300 66 480 118Z" fill="currentColor" opacity=".08"/>
+     <path d="M120 118Q300 66 480 118 M149 138Q300 94 451 138 M178 158Q300 122 422 158" stroke="currentColor" stroke-width="2" fill="none"/></g>
+    </svg>
+    <div id="hazard" hidden></div>
+    <img src="/dashboard/car.svg" id="car" alt="SentinelEV on the monitored lane">
+   </div>
+   <div id="adas"></div>
+  </article>
+  <article class="navigation">
+   <h2><i data-i="map"></i>Navigation<b id="mapStatus" class="badge"></b></h2>
+   <div class="mapArea"><svg id="map" viewBox="-18 -16 343 341" role="img" aria-label="Eight by eight A star route"></svg></div>
+   <div id="location"></div>
+  </article>
+ </div>
+ <article id="priority"></article>
+ </section>
+ <section id="systems" hidden></section>
+ <section id="analytics" hidden></section>
+ <section id="review" hidden></section>
+ <article id="player">
+  <div class="playbar">
+   <button class="square" id="reset" aria-label="Restart replay" title="Restart replay"><i data-i="reset"></i></button>
+   <button id="play" class="primary square" aria-label="Play replay"></button>
+   <div class="time"><strong id="time"></strong><span id="duration"></span></div>
+   <div class="track">
+    <div id="marks"></div>
+    <input id="seek" aria-label="Seek recording" type="range" min="0" max="70" step="1" value="0">
+    <div id="ticks"></div>
+   </div>
+   <select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+   <button id="guided">Guide</button><button id="timeline" aria-label="Recorded events"><i data-i="list"></i><span>Events</span></button>
+  </div>
+  <div id="eventStrip"></div>
+ </article>
+ <div id="finished" hidden></div>
+ </div>
+</main>
+<dialog id="editor">
+ <div class="dialogHead"><h2><i data-i="edit"></i>Scenario editor</h2><button class="square" data-dismiss aria-label="Close editor">✕</button></div>
+ <p>Build a private CSV for the C controller. Your original scenarios stay unchanged.</p>
+ <div class="split"><label>Load example <select id="example"></select></label><label>Initial SOC % <input id="chargeInput" type="number" min="0" max="100" step="any" required></label></div>
+ <form id="builder">
+ <label>Time (s)<input id="when" required type="number" min="0" max="70" value="0"></label>
+ <label>Event<select id="kind"></select></label>
+ <div id="fields"></div>
+ <button id="add">Add event</button>
+ </form>
+ <p id="syntax"></p><div id="rows"></div><button id="restore">Reset editor</button>
+ <div class="split"><label for="csv">CSV preview · editable</label><button id="clear" type="button">New CSV</button></div>
+ <textarea id="csv" rows="5" spellcheck="false" aria-label="Scenario CSV"></textarea>
+ <div id="editError" role="alert" hidden></div>
+ <div class="split"><button id="download"><i data-i="save"></i>Export CSV</button>
+ <button id="customRun" class="primary"><i data-i="bolt"></i>Run ECU</button></div>
+</dialog>
+<dialog id="events"><div class="dialogHead"><h2>Recorded events</h2><button class="square" data-dismiss aria-label="Close events">✕</button></div><div id="eventList"></div></dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="dialogHead"><h2 id="helpTitle">How to use SentinelEV</h2><button data-dismiss>Close</button></div>
+<p>SentinelEV is a teaching model of an electric vehicle. Explore how a C controller responds to simulated roads, sensors and hazards.</p>
+<ol>
+<li>Choose a scenario and starting charge (Initial SOC, 0–100%). Select Run ECU to execute a new drive. The first default drive opens paused.</li>
+<li>Play or pause the recording with the round button. Restart with the curved arrow. Change the rate from 0.5× to 5×. Drag the timeline, select Events or step with ← and →.</li>
+<li>Use Guide for mission examples from this recording. Present (P) hides setup. Fullscreen (F) expands the page. Escape closes a dialog.</li>
+<li>In Editor choose an example or New CSV, set a time and event, fill in the fields and add it. Edit or delete rows, check the preview and run. Download to keep a copy.</li>
+<li><b class="good">Green</b> shows normal status or recovery, <b class="warn">amber</b> calls for attention and <b class="danger">red</b> marks a hazard or stop. A check mark shows the selected decision. A dash means unavailable.</li>
+<li>Systems explains alerts. Hover over a chart or focus it and use arrow keys. At the end scroll to the summary or open Missions. Compare requested, target and actual speed. Charge changes use percentage points. Incomplete travel means the final cell differs from the goal. NOT VERIFIED means the listed evidence is missing.</li>
+</ol>
+<h2>Inside the system</h2>
+<p class="cyan">Sensor simulator → pipes and CAN frames → ECU → safety decisions → telemetry → dashboard</p>
+<p>You configure CSV inputs and initial charge. Sensors and vehicle motion are simulated. Linux processes, pipes and local UDP sockets are real. C calculates speed, charge, routes and warnings. The browser receives the finished recording so pausing or repeating a moment cannot affect controller timing.</p>
+<h2>Technical terms</h2><div id="terms"></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Guided mission replay</h2><button data-dismiss>Close</button></div>
+<p>Jump to recorded evidence. A marker shows an observation, not a mission grade.</p><div id="steps"></div></dialog>
+</body>
+</html>

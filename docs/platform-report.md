@@ -7,7 +7,6 @@ V2V messages, plan a route and render a supplied Vehicle. The shared executable
 still runs the foundation startup check. No control model, integrated trip,
 safety certification or grading outcome is claimed.
 
-See the [30-minute walkthrough, demo and 30 viva answers](platform-walkthrough.md).
 The [brief](../MASTER_CONTEXT.md), [contract](../INTERFACE_CONTRACT.md) and
 [public platform declarations](../include/platform.h) remain authoritative.
 
@@ -18,7 +17,7 @@ and rejection rules, the deterministic scheduler, scenario replay and injected
 test frames, loopback UDP, A* routing, GPS, platform tests and build targets.
 For the shared display I implemented the read-only dashboard renderer and
 its tests. Vanya owns the control pipeline and fault handling. We still need
-to integrate the drive, event log, analytics, output lifecycle and final demo.
+to integrate the drive, event log, analytics and output lifecycle.
 
 ## File inventory for batches 1–5
 
@@ -37,7 +36,7 @@ All paths below are additions relative to the foundation except Makefile.
 | Scenarios | `scenarios/default.csv`, `low-battery.csv`, `sensor-failure.csv`, `combined-faults.csv`, `malformed.csv` in the same directory | Mission inputs, sustained demand, missing samples, concurrent hazards and invalid input |
 | Regression tests | `tests/test_can.c`, `tests/test_platform.c`, `tests/test_replay.c`, `tests/test_navigation.c`, `tests/test_dashboard.c` | Isolated and cross-module checks |
 | Stress test | `tests/test_burst.c` | Optional queue-pressure measurements with real UDP |
-| Records | [Batch 2](platform-batch2.md), [Batch 3](platform-batch3.md), [Batch 4](platform-batch4.md), [platform-report.md](platform-report.md), [platform-walkthrough.md](platform-walkthrough.md) | Historical results, current verification and teaching material |
+| Records | [Batch 2](platform-batch2.md), [Batch 3](platform-batch3.md), [Batch 4](platform-batch4.md), [platform-report.md](platform-report.md) | Historical results and verification |
 
 Batch 5 added the renderer, private GPS helper header, dashboard and burst
 tests, and the two consolidated documents. It revised Makefile, the GPS
@@ -143,8 +142,8 @@ git diff --check
   tests separately assert reaping and descriptor cleanup for killed children.
 - Dashboard tests verified the read-only snapshot, scheduled time boundaries,
   actual versus target display, source timestamps, overflow-safe rejection
-  total, navigation statuses and output failure on /dev/full. The walkthrough
-  scratch CSV produced 89.0 C at tick 45. The GPS demo generated 16 lines.
+  total, navigation statuses and output failure on /dev/full. The
+  scratch CSV produced 89.0 C at tick 45. The GPS test generated 16 lines.
 - The restricted sandbox denied socket creation. Network and tracing checks
   ran outside it. No external network endpoint is required.
 

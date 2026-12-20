@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230">
+<defs>
+ <linearGradient id="shell" x2="0" y2="1">
+ <stop stop-color="#cee5ff"/><stop offset=".12" stop-color="#718eaa"/><stop offset=".35" stop-color="#455a71"/>
+ <stop offset=".47" stop-color="#d8edff"/><stop offset=".61" stop-color="#7996af"/><stop offset=".8" stop-color="#30445c"/><stop offset="1" stop-color="#111e32"/>
+ </linearGradient>
+ <linearGradient id="side"><stop stop-color="#142f49"/><stop offset=".09" stop-color="#83aece"/><stop offset=".21" stop-color="#46596e"/><stop offset=".5" stop-color="#243549"/><stop offset=".82" stop-color="#526981"/><stop offset=".94" stop-color="#a3c1d9"/><stop offset="1" stop-color="#193951"/></linearGradient>
+ <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#7294ad"/><stop offset=".19" stop-color="#24354a"/><stop offset=".62" stop-color="#0c1725"/><stop offset="1" stop-color="#030913"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#172b43"/><stop offset="1" stop-color="#7bacd2"/></linearGradient>
+ <radialGradient id="shadow"><stop offset=".42" stop-color="#000"/><stop offset="1" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+ <g id="half">
+ <path fill="#050911" d="M40 129Q26 147 40 200Q60 208 91 200L103 152Z"/>
+ <path d="M70 75 47 59Q25 48 15 61L22 75 61 82" fill="url(#shell)" stroke="#112639" stroke-width="3"/>
+ <path d="M22 68 44 70 60 80 22 74Z" fill="#101d30"/>
+ <path d="M55 110 72 74 98 35 128 23 85 89Z" fill="#06101d"/>
+ </g>
+ <g id="tail">
+ <path d="M35 102 136 112 193 114 210 112" stroke="#320614" stroke-width="18" fill="none"/>
+ <path d="M36 100 141 111 210 112 123 117 62 115 81 123 51 119Z" fill="#ff1239" filter="url(#glow)"/>
+ <path d="M36 99 140 110 210 111 210 114 124 114 58 110 93 123 53 117Z" fill="#fa193a"/>
+ <path d="M40 101 134 111 210 112" stroke="#ffac9c" stroke-width="2.7" fill="none"/>
+ <path d="M41 129Q68 143 85 151L100 159 42 149Z" fill="#0d1b2d"/>
+ <path d="M46 141 82 153 52 151Z" fill="#d72544"/>
+ <path d="M41 161 98 174 127 189 72 183Z" fill="#020610"/>
+ <path d="M49 163 104 178 114 184 77 180Z" fill="#455e75"/>
+ </g>
+</defs>
+<ellipse cx="210" cy="195" rx="210" ry="34" fill="url(#shadow)"/>
+<use href="#half"/><use href="#half" transform="translate(420) scale(-1 1)"/>
+<path d="M36 161Q25 126 35 98L69 73Q86 43 110 23Q124 10 210 10T310 23Q334 43 351 73L385 98Q395 126 384 161L348 182Q210 206 72 182Z" fill="url(#shell)" stroke="#061426" stroke-width="3"/>
+<path d="M70 83 107 29Q119 15 210 15T313 29L350 83 Q210 92 70 83Z" fill="url(#glass)" stroke="#293b51" stroke-width="3"/>
+<path d="M109 29Q126 19 210 19T311 29Q228 25 191 30L83 74Z" fill="#96c2e8" opacity=".14"/>
+<path d="M81 72 107 31Q120 14 210 14T313 31L340 72" stroke="#e5f6ff" stroke-width="3" fill="none"/>
+<path d="M37 97 79 79Q210 87 341 79L383 97 365 136 210 146 55 136Z" fill="url(#side)"/>
+<path d="M36 97Q210 114 384 97L378 114 296 129 124 129 42 114Z" fill="#080f18"/>
+<path d="M54 93Q210 107 366 93L349 88Q210 96 71 88Z" fill="url(#shell)"/>
+<path d="M63 93Q210 108 357 93" stroke="#d5efff" stroke-width="2" fill="none"/>
+<path d="M83 134Q210 143 337 134L310 163 110 163Z" fill="url(#side)" opacity=".9"/>
+<path d="M36 160 111 170 309 170 384 160 351 187 289 196 131 196 69 187Z" fill="#060d17"/>
+<path d="M121 177H299L283 191H137Z" fill="url(#rim)"/>
+<path d="M134 179H286L279 190H141Z" fill="#0a121e"/>
+<path d="M150 184H270" stroke="#73dbff" opacity=".6"/>
+<use href="#tail"/><use href="#tail" transform="translate(420) scale(-1 1)"/>
+<path d="M193 119 210 123 227 119 210 131Z" fill="#b5d6ee"/>
+<rect x="164" y="141" width="92" height="21" rx="4" fill="#0a1521" stroke="#8aaac4"/>
+<text x="210" y="156" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" letter-spacing="2" fill="#d2efff">SENTINEL</text>
+</svg>

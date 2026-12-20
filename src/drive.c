@@ -5,6 +5,7 @@
 #include <inttypes.h>
 #include <math.h>
 #include <string.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -125,6 +126,8 @@ static int run(const char *path, double soc, FILE *live)
     Platform p = PLATFORM_INITIALIZER;
     Stats stats = {0};
     FILE *gps = NULL;
+    FILE *telemetry = NULL;
+    const char *export_mode = getenv("SENTINELEV_TELEMETRY");
     const char *component = "initial charge";
     int error = 0;
     if (!isfinite(soc) || soc < 0 || soc > 100) {
@@ -145,6 +148,12 @@ static int run(const char *path, double soc, FILE *live)
     component = "live clock";
     if (live && clock_gettime(CLOCK_REALTIME, &next) < 0)
         goto failed;
+    if (export_mode && !strcmp(export_mode, "1")) {
+        component = "telemetry open";
+        telemetry = fopen("logs/telemetry.jsonl", "w");
+        if (!telemetry)
+            goto failed;
+    }
     for (uint32_t t = 0; t <= LAST_TICK; ++t) {
         v.tick = t;
         v.clear_requested = false;
@@ -168,6 +177,9 @@ static int run(const char *path, double soc, FILE *live)
             goto failed;
         component = "events";
         if (observe(&v, previous, flags, old_soc, old_fan, &stats) < 0)
+            goto failed;
+        component = "telemetry";
+        if (telemetry && telemetry_write(telemetry, &v, stats.consumed, stats.regenerated) < 0)
             goto failed;
         if (t % 5 == 0) {
             component = "dashboard or GPS";
@@ -201,6 +213,10 @@ cleanup:
     if (platform_stop(&p) < 0 && !error) {
         error = errno;
         component = "child shutdown";
+    }
+    if (telemetry && fclose(telemetry) == EOF && !error) {
+        error = errno;
+        component = "telemetry close";
     }
     if (gps && fclose(gps) == EOF && !error) {
         error = errno;

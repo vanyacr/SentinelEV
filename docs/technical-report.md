@@ -122,7 +122,7 @@ The final point was (2,1), latitude 12.9350 and longitude 77.5345. Latitude is 1
 
 ### Three bonuses
 
-CSV supports eight event kinds and validates fixed-point inputs before fork. DROP suppresses a single heartbeat while preserving held values. The dashboard shows 15 observations with ANSI rendering on a terminal and plain-text logging. The watchdog stopped motion on the third missing speed refresh at 12 and recovered at 13. The event stream records every tick, including transitions hidden between display frames.
+CSV supports eight event kinds and validates fixed-point inputs before fork. DROP suppresses a single heartbeat while preserving held values. The live terminal renders 71 frames at one-second intervals. Plain output and GPS retain 15 observations five ticks apart. The watchdog stopped motion on the third missing speed refresh at 12 and recovered at 13. The event stream records every tick, including transitions between plain log observations.
 
 ## Traceability and evaluation
 
@@ -142,7 +142,7 @@ The brief assigns 80 points to seven missions, 10 to bonuses, 5 to the report an
 
 Smoke, six regular C suites and 16 integrated groups passed normally and under ASan, UBSan and leak detection. Nine Valgrind runs reported zero errors. A live terminal run reproduced all three plain outputs. The optional maximum-size stress failure is documented separately in the test report.
 
-Bonus evidence covers scenario replay (4), terminal rendering (3) and watchdog recovery (3). The written report (5) and the rehearsal material for the viva (15) accompany the submission. A live assessment remains pending.
+Bonus evidence covers scenario replay (4), terminal rendering (3) and watchdog recovery (3).
 
 ## Contributions and limits
 
@@ -164,4 +164,4 @@ The integration branch retains both histories. Shared integration connects the C
 
 Calibrate the plant against recorded traces and specify a zero-energy state. Compare normalized energy estimates with measured current. Test bounded network queues and loss recovery under repeatable load. Extend the grid horizon independently from the assessed timeline and introduce route-distance units before comparing GPS with speed.
 
-Reproduction starts with make -B test, bash tests/verify.sh and ./run.sh. See README.md, docs/test-results.md and docs/demo.md for the exact procedures.
+Reproduction starts with make -B test, bash tests/verify.sh and ./run.sh. See README.md and docs/test-results.md for the exact procedures.

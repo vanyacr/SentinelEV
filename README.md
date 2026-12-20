@@ -1,6 +1,6 @@
 # SentinelEV
 
-A two-process C11 electric vehicle simulation for the PES University SmartEV Challenge.
+A two-process C11 electric vehicle simulation for the Wipro Automotive SmartEV Challenge.
 Vaishnavi Mudhole and Vanya integrate CAN-style sensor input, vehicle control, fault
 handling and A* navigation over 71 observations. Educational software only.
 Do not use this model to control a real vehicle.
@@ -79,10 +79,33 @@ for wire fields, arbitration and errors.
 ## Documentation
 
 - [Technical report and traceability](docs/technical-report.md)
-- [Walkthrough and viva](docs/viva-guide.md) and [ten-minute demo](docs/demo.md)
 - [Individual contributions](docs/contributions.md)
 - [Platform report](docs/platform-report.md) and [control report](docs/control-tests.md)
 
 The original project brief, foundation contract and earlier branch reports are
 retained as historical records. Their startup-only statements refer to the earlier
 milestones. Use this README and the final reports for the integrated application.
+
+## Optional graphical cockpit
+
+For a fresh checkout on Ubuntu or Ubuntu under WSL2, run these commands from
+your home directory. Use a new folder so an existing checkout stays untouched.
+
+```bash
+sudo apt update
+sudo apt install -y git build-essential bash
+git clone --single-branch --branch main https://github.com/vanyacr/SentinelEV.git SentinelEV-final
+cd SentinelEV-final
+bash dashboard.sh
+```
+
+Keep the terminal open and visit [the local cockpit](http://127.0.0.1:8787/) in
+Chrome or Edge on the same laptop. If that port is busy, run
+`PORT=8790 bash dashboard.sh` and open http://127.0.0.1:8790/.
+Stop with Ctrl+C. For later runs use `bash dashboard.sh` from the checkout.
+Node and browser automation packages are only needed for optional browser tests.
+The default ECU run opens paused at tick zero. **Run ECU** executes a fresh drive.
+Play, pause and seeking affect recorded playback only. The browser needs no
+internet connection. The original `bash run.sh` remains independent.
+
+See the [dashboard guide](dashboard/README.md) for controls, telemetry and troubleshooting.
