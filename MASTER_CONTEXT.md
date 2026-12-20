@@ -1,10 +1,10 @@
 # SentinelEV project brief
 
-Two PES University B.Tech CSE students are building a Linux EV controller for the SmartEV Challenge. Aim for about 2–3 hours of active work per person during exams. Automate repeatable verification and reserve joint time for integration and a ten-minute demo. The current release establishes interfaces only.
+Two PES University B.Tech CSE students are building a Linux EV controller for the SmartEV Challenge.
 
 ## Drive and acceptance plan
 
-All rows below are future requirements. Each owner writes unit tests for their part. Both students verify the integrated timeline.
+Each owner writes unit tests for their part. Both students verify the integrated timeline.
 
 | Mission | Owner | Points | Expected evidence |
 |---|---|---:|---|
@@ -17,7 +17,7 @@ All rows below are future requirements. Each owner writes unit tests for their p
 | 7 | Partner | 15 | At 15 reject 0x666 and wrong length. At 16 send eight speed frames total, reject last three. At 17 reject bad XOR. |
 | Bonus | Partner / shared / Vanya | 4 / 3 / 3 | Scenario CSV replay, live text dashboard, stale sensor watchdog respectively. |
 
-Partner also owns scheduling. Vanya owns arbitration. Shared work includes the event recorder, rejection totals, drive analytics, build, integration and demo. The report earns up to 5 points and surprise round/viva 15. Rehearse predicting a changed distance or temperature before running it. Submit source, run.sh, real output log, gps.csv and a requirement/function/test-result table. Prefer a warning-free build.
+Partner also owns scheduling. Vanya owns arbitration. Shared work includes the event recorder, rejection totals, drive analytics, build and integration. The report earns up to 5 points and surprise round/viva 15. Submit source, run.sh, real output log, gps.csv and a requirement/function/test-result table. Prefer a warning-free build.
 
 ## Route map
 

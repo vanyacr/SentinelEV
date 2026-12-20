@@ -79,7 +79,6 @@ for wire fields, arbitration and errors.
 ## Documentation
 
 - [Technical report and traceability](docs/technical-report.md)
-- [Walkthrough and viva](docs/viva-guide.md) and [ten-minute demo](docs/demo.md)
 - [Individual contributions](docs/contributions.md)
 - [Platform report](docs/platform-report.md) and [control report](docs/control-tests.md)
 
@@ -109,13 +108,4 @@ The default ECU run opens paused at tick zero. **Run ECU** executes a fresh driv
 Play, pause and seeking affect recorded playback only. The browser needs no
 internet connection. The original `bash run.sh` remains independent.
 
-See the [dashboard guide](dashboard/README.md) and [Monday demo](dashboard/MONDAY.md).
-
-### Presentation preparation
-
-1. [Project study guide](PROJECT_STUDY_GUIDE.md) covers architecture, missions, source and results.
-2. [Viva and surprise round](VIVA_AND_SURPRISE_GUIDE.md) contains 40 answers and 15 executable examples.
-3. [Presentation guide](PRESENTATION_GUIDE.md) includes ten-minute and five-minute scripts and a revision sheet.
-
-In the browser use **Help** for the glossary and **Guide** to jump to observed events.
-For detailed source references and earlier checks see [presentation notes](docs/presentation/VERIFICATION.md).
+See the [dashboard guide](dashboard/README.md) for controls, telemetry and troubleshooting.

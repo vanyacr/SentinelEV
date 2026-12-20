@@ -66,7 +66,7 @@ bash dashboard.sh
   needs separate terminal tests. No score or certification is inferred.
 * **Present** (P) hides setup and tabs. **Fullscreen** (F) toggles browser
   fullscreen. Space toggles playback and arrows step when focus is outside
-  form fields. See [the demonstration sequence](MONDAY.md).
+  form fields.
 
 ## Editor
 
@@ -133,7 +133,7 @@ of filtering. Original files remain unchanged.
   numeric ranges, supported names and the terminal error shown in the page.
   The parser can return a generic invalid argument without a row number.
   Very large UDP bursts may exhaust the host queue and trigger the ECU timeout.
-  The UI has a 15-second request timeout. Use short demonstration scenarios.
+  The UI has a 15-second request timeout. Use short scenarios.
 * The speed arc tops out at 120 km/h. Numeric speed reflects the recording.
   Grid movement follows recorded positions only. The default drive ends short
   of the destination. The original model has no separate stop at 0% SOC.
@@ -147,8 +147,6 @@ of filtering. Original files remain unchanged.
   malformed CSV response and a network failure. Neither should crash the page.
 
 ## Original GUI verification record on the development host
-
-See [final polish verification](../docs/presentation/VERIFICATION.md) for the expanded tests and stress results.
 
 * Baseline and final GCC C11 builds passed without warnings. Integrated smoke,
   16 integration groups and six unit suites passed in normal and instrumented
@@ -172,4 +170,4 @@ See [final polish verification](../docs/presentation/VERIFICATION.md) for the ex
   with alternate-port guidance. A request for Makefile returned 404 and invalid
   SOC or duplicate request headers returned 400.
 * The Windows browser/WSL pairing, projector and second physical laptop
-  still require an on-site rehearsal.
+  were not tested together.
