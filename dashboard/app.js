@@ -34,6 +34,7 @@ async function getCsv(id){
 function setBusy(value){
     busy=value;
     for(const id of ['run','scenario','edit','initial','play','reset','customRun','verify']) if(el(id))el(id).disabled=value;
+    el('customRun').textContent=busy?'Running ECU…':'Run ECU';
     el('run').innerHTML=icon('bolt')+(busy?'Running…':'Run ECU');
 }
 const speed=()=>Number(el('rate').value);
@@ -43,7 +44,7 @@ function playback(active){
     el('play').innerHTML=icon(active?'pause':'play');
     el('play').setAttribute('aria-label',active?'Pause replay':'Play replay');
     if(!run)return;
-    el('source').textContent=`Recorded playback · ${run.name} · ${active?'Playing':t===run.frames.length-1?'Ended':'Paused'}`;
+    el('source').textContent=`Recorded playback · C telemetry · ${run.name} · ${active?'Playing':t===run.frames.length-1?'Ended':'Paused'}`;
     if(active) timer=setTimeout(()=>{
         t++;
         render();
@@ -117,17 +118,19 @@ async function record(id,soc,csv){
     result.csv=source;
     return result;
 }
-async function start(id,autoplay,csv){
+async function start(id,autoplay,csv,input=el('initial')){
     if(busy)return;
-    if(!el('initial').reportValidity()) return;
+    if(!input.reportValidity()) return;
     playback(false);
     el('error').hidden=el('editError').hidden=true;
-    const soc=el('initial').valueAsNumber;
+    const soc=input.valueAsNumber;
     setBusy(true);
     try {
         const next=await record(id,soc,csv);
         if(id==='custom'){
             custom=csv;
+            defaults.custom=soc;
+            el('initial').value=soc;
             el('scenario').querySelector('[value="custom"]').hidden=false;
             el('scenario').value='custom';
             el('editor').close();
@@ -165,37 +168,143 @@ async function verify(){
     finally{setBusy(false);}
 }
 
-function hint(){
-    const [value,text]=examples[el('kind').value];
-    el('args').value=value;
-    el('syntax').textContent=text;
+const specs={
+ DRIVER:[['Speed km/h',0,655.35,.01],['Music 0 off / 1 on',0,1,1]],
+ RANGE:[['Present 0/1',0,1,1],['LiDAR m',0,655.35,.01],['Camera m',0,655.35,.01],['Closing m/s',-327.68,327.67,.01]],
+ TEMP:[['Coolant °C',-3276.8,3276.7,.1],['Battery °C',-3276.8,3276.7,.1]],
+ CLOSE:[['Row',0,7,1],['Column',0,7,1]],
+ CLEAR:[['Clear request',['1']]], UDP:[['Message']],
+ DROP:[['Skip heartbeat',['SPEED','RANGE','TEMP']]],
+ ATTACK:[['Test frame',['UNKNOWN','LENGTH','FLOOD','XOR']]]
+};
+const presets={
+ 'Low battery':[21,'0,DRIVER,90 1'],
+ 'Emergency braking':[80,'0,DRIVER,50 1','9,RANGE,1 18 19 10','15,RANGE,0 0 0 0'],
+ 'Battery overheating':[80,'0,DRIVER,40 1','8,TEMP,95 65','15,TEMP,78 40','15,CLEAR,1'],
+ 'V2V emergency':[80,'0,DRIVER,60 1','7,UDP,BRAKE'],
+ 'Sensor failure':[80,'0,DRIVER,40 1','5,DROP,SPEED','6,DROP,SPEED','7,DROP,SPEED'],
+ 'Road closure':[80,'0,DRIVER,40 1','12,CLOSE,4 7'],
+ 'CAN attack':[80,'0,DRIVER,40 1','5,ATTACK,UNKNOWN','6,ATTACK,LENGTH','7,ATTACK,FLOOD','8,ATTACK,XOR'],
+ 'Simultaneous hazards':[19,'0,DRIVER,60 1','9,RANGE,1 18 19 10','9,UDP,BRAKE','9,TEMP,95 65']
+};
+let original,initialSOC,editing=-1;
+const header='tick,event,args';
+const lines=()=>el('csv').value.replace(/\n$/,'').split('\n');
+function hint(values){
+    const k=el('kind').value;
+    el('fields').replaceChildren();
+    specs[k].forEach(([name,min,max,step],i)=>{
+        const label=document.createElement('label');
+        label.textContent=name;
+        const input=document.createElement(Array.isArray(min)?'select':'input');
+        if(Array.isArray(min)) min.forEach(v=>input.add(new Option(v,v)));
+        else if(step) Object.assign(input,{type:'number',min,max,step});
+        else input.maxLength=65507;
+        input.required=true;
+        input.id=i?'parameter'+i:'args';
+        input.value=values?.[i]??examples[k][0].split(' ')[i];
+        label.append(input);
+        el('fields').append(label);
+    });
+    el('syntax').textContent=examples[k][1];
+}
+function refresh(){
+    editing=-1;
+    el('add').textContent='Add event';
+    el('editError').hidden=true;
+    el('rows').innerHTML=lines().map((line,i)=>!line||line===header?'':
+        `<div><code>${escapeText(line)}</code><button data-edit="${i}">Edit</button><button data-delete="${i}">Delete</button></div>`).join('');
+}
+function loadDraft(csv,soc){
+    el('csv').value=csv;
+    el('chargeInput').value=soc;
+    el('kind').value='DRIVER';
+    el('when').value=0;
+    hint();refresh();
 }
 async function edit(){
     if(busy)return;
     playback(false);
-    el('editError').hidden=true;
     el('error').hidden=true;
     try{
-        el('csv').value=await getCsv(el('scenario').value);
-        hint();
+        original=await getCsv(el('scenario').value);
+        initialSOC=el('initial').value;
+        el('restore').click();
         el('editor').showModal();
     }catch(e){showError(e);}
 }
+el('example').add(new Option('Choose example',''));
+Object.keys(presets).forEach(k=>el('example').add(new Option(k,k)));
+el('example').onchange=e=>{
+    if(!e.target.value)return;
+    const [soc,...events]=presets[e.target.value];
+    loadDraft([header,...events].join('\n')+'\n',soc);
+};
+el('restore').onclick=()=>{el('example').value='';loadDraft(original,initialSOC);};
+el('clear').onclick=()=>{el('example').value='';loadDraft(header+'\n',el('chargeInput').value);};
+el('csv').oninput=refresh;
+el('kind').innerHTML=Object.keys(specs).map(k=>'<option>'+k+'</option>').join('');
+el('kind').onchange=()=>hint();
+el('rows').onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const rows=lines();
+    if(b.dataset.delete!==undefined){
+        rows.splice(+b.dataset.delete,1);
+        el('csv').value=rows.join('\n')+'\n';refresh();return;
+    }
+    const [t,k,a]=rows[b.dataset.edit].split(',');
+    if(!Object.hasOwn(specs,k)||!a)return showError(Error('Correct this line in the CSV preview.'),el('editError'));
+    editing=+b.dataset.edit;
+    el('when').value=t;
+    el('kind').value=k;
+    hint(k==='UDP'?[a]:a.trim().split(/ +/));
+    el('add').textContent='Save event';
+    el('when').focus();
+};
 el('builder').onsubmit=e=>{
     e.preventDefault();
     const tick=el('when').valueAsNumber;
-    const args=el('args').value;
-    if(/[",\r\n]/.test(args))return showError(Error('Use spaces between arguments. Quotes and commas are unsupported.'),el('editError'));
-    const lines=el('csv').value.replace(/\n+$/,'').split('\n').filter(Boolean);
-    const index=lines.findIndex(line=>Number(line.split(',')[0])>tick);
-    lines.splice(index===-1?lines.length:index,0,[tick,el('kind').value,args].join(','));
-    el('csv').value=lines.join('\n')+'\n';
-    el('editError').hidden=true;
+    if(!el('csv').value.trim())el('csv').value=header+'\n';
+    const args=[...el('fields').querySelectorAll('input,select')].map(i=>i.type==='number'?String(i.valueAsNumber):i.value).join(' ');
+    if(/[",]|[^\x20-\x7e]/.test(args))return showError(Error('Use printable ASCII without commas or quotes.'),el('editError'));
+    const rows=lines(), line=[tick,el('kind').value,args].join(',');
+    if(editing>=0&&Number(rows[editing].split(',')[0])===tick)rows[editing]=line;
+    else{
+        if(editing>=0)rows.splice(editing,1);
+        const i=rows.findIndex(row=>Number(row.split(',')[0])>tick);
+        rows.splice(i<0?rows.length:i,0,line);
+    }
+    el('csv').value=rows.join('\n')+'\n';
+    refresh();
 };
-el('clear').onclick=()=>{el('csv').value='tick,event,args\n';el('editError').hidden=true;};
-el('kind').innerHTML=Object.keys(examples).map(k=>'<option>'+k+'</option>').join('');
-el('kind').onchange=hint;
+function validateDraft(){
+    if(!el('chargeInput').reportValidity())return false;
+    if(editing>=0){showError(Error('Save the event before continuing.'),el('editError'));return false;}
+    let last=0;
+    for(const [i,line] of lines().entries()){
+        if(!i&&line===header)continue;
+        const [t,k,a,...extra]=line.split(',');
+        const vals=k==='UDP'?[a]:a?.trim().split(/ +/);
+        if(!/^\d+$/.test(t)||+t<last||+t>70||!Object.hasOwn(specs,k)||extra.length||!a||
+           /["]|[^\x20-\x7e]/.test(line)||vals.length!==specs[k].length||
+           specs[k].some(([,min,max,step],j)=>{
+              const v=vals[j];
+              if(Array.isArray(min))return !min.includes(v);
+              if(!step)return v.length>65507;
+              const digits=step===1?0:step===.1?1:2;
+              const fraction=(v.split('.')[1]||'').replace(/0+$/,'');
+              return !/^[+-]?\d+(\.\d+)?$/.test(v)||v.startsWith('-')&&min>=0||
+                  +v<min||+v>max||fraction.length>digits;
+           })){
+            showError(Error('Line '+(i+1)+': check ascending ticks 0–70, event name, fields and numeric limits.'),el('editError'));return false;
+        }
+        last=+t;
+    }
+    return true;
+}
 el('download').onclick=()=>{
+    if(!validateDraft())return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([el('csv').value],{type:'text/csv'}));
     a.download='sentinelev-custom.csv';a.click();
@@ -204,8 +313,8 @@ el('download').onclick=()=>{
 el('customRun').onclick=()=>{
     const csv=el('csv').value;
     if(!csv.trim())return showError(Error('Enter CSV events or an explicit header.'),el('editError'));
-    if(!el('initial').checkValidity())return showError(Error('Close the editor and correct Initial SOC first.'),el('editError'));
-    start('custom',true,csv);
+    if(!validateDraft())return;
+    start('custom',true,csv,el('chargeInput'));
 };
 el('edit').onclick=edit;
 el('scenario').onchange=e=>{
@@ -237,7 +346,7 @@ document.addEventListener('click',e=>{
     if(b.dataset.page && !busy)changePage(b.dataset.page);
     if(b.id==='verify')verify();
     if(b.dataset.tick){
-        el('events').close();
+        el('events').close();if(el('guide').open){el('guide').close();changePage('cockpit');}
         if(page==='review')changePage('cockpit');
         seek(Number(b.dataset.tick));
     }
@@ -254,4 +363,47 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{if(run&&page==='analytics')charts(run,run.frames[t]);});
 document.querySelectorAll('i[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i));
 instruments();
+el('learn').onclick=()=>{playback(false);el('help').showModal();};
+el('guided').onclick=()=>{
+    if(!run||busy)return;
+    playback(false);
+    const groups=[
+        ['Startup',e=>e.kind==='DRIVER'&&e.t===0],
+        ['Speed and charge',e=>e.kind==='DRIVER'&&e.t>0||/Overspeed active|Low charge active/.test(e.title)],
+        ['Obstacle response',e=>/Obstacle detected|Emergency braking|Obstacle cleared/.test(e.title)],
+        ['Route change',e=>e.kind==='CLOSE'||e.kind==='PLAN'&&e.t>0],
+        ['V2V',e=>e.kind==='V2V'||e.title==='V2V expired'],
+        ['Thermal and diagnostics',e=>['FAN','DTC','CLEAR'].includes(e.kind)],
+        ['CAN protection',e=>e.kind==='REJECT']
+    ];
+    el('steps').innerHTML=groups.map(([label,match],i)=>{
+        const found=run.events.filter(match);
+        if(i===5&&found.length&&run.obd)found.push({title:'OBD',t:run.obd.t});
+        return `<h2>M${i+1} · ${label}</h2>`+(found.sort((a,b)=>a.t-b.t).map(e=>
+            `<button data-tick="${e.t}">${clock(e.t)} · ${escapeText(e.title)}</button>`).join('')||'Not observed in this recording');
+    }).join('');
+    el('guide').showModal();
+};
+const terms={
+ ECU:'Electronic control unit. The parent program makes vehicle decisions.',
+ CAN:'Controller Area Network. We send CAN-style records through Linux pipes.',
+ PWM:'Pulse-width modulation. Duty percentage represents the motor command.',
+ PID:'Proportional, integral and derivative feedback corrects speed error.',
+ SOC:'State of charge. Estimated battery percentage remaining.',
+ ADAS:'Advanced driver assistance systems. Here they detect collision risk.',
+ LiDAR:'Laser ranging sensor. The scenario provides its distance in metres.',
+ TTC:'Time to collision at the current positive closing speed.',
+ V2V:'Vehicle-to-vehicle warning sent over local UDP.',
+ GPS:'Global Positioning System. Here coordinates come from the grid.',
+ 'A*':'Route search using steps taken plus estimated steps remaining.',
+ DTC:'Diagnostic trouble code stored when a fault occurs.',
+ OBD:'On-board diagnostics. Queries read vehicle data and faults.',
+ Watchdog:'Checks the age of required sensor samples and inhibits motion if stale.',
+ 'Regenerative braking':'The model recovers charge as braking reduces speed.',
+ 'Safety arbitration':'Selects the controlling response when several conditions apply.'
+};
+el('terms').innerHTML='<dl>'+Object.entries(terms).map(([k,v])=>`<dt tabindex="0" title="${v}">${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
+for(const [id,key] of Object.entries({run:'ECU',initial:'SOC',speeds:'PWM',adas:'TTC',priority:'Safety arbitration',location:'GPS',charge:'SOC',mapStatus:'A*',detection:'ADAS'}))
+    el(id).title=terms[key];
+
 start('default',false);

@@ -214,10 +214,23 @@ const palette=['#41dafa','#ffbb5a'];
 export function buildCharts(run,seek){
     el('analytics').innerHTML=plots.map(([title,series])=>`<article class="chart">
         <h2>${title}</h2><div class="legend">${dots(series.length?series.map(([name],i)=>[name,palette[i]]):stateNames.map((k,i)=>[k,stateColors[i]]))}</div>
-        <canvas aria-label="${title}. Hover to inspect, click to seek."></canvas><output hidden></output></article>`).join('');
+        <canvas tabindex="0" aria-label="${title}. Hover to inspect, click to seek."></canvas><output hidden></output></article>`).join('');
     document.querySelectorAll('canvas').forEach((canvas,index)=>{
         const box=canvas.nextElementSibling;
         const getTick=e=>Math.max(0,Math.min(run.frames.length-1,Math.round((e.clientX-canvas.getBoundingClientRect().left-46)/(canvas.clientWidth-62)*(run.frames.length-1))));
+        canvas.onfocus=()=>{
+            const t=Number(el('seek').value);
+            box.textContent=clock(t)+' '+(seriesText(run.frames[t]));
+            box.hidden=false;
+        };
+        const seriesText=f=>plots[index][1].map(([label,get])=>label+' '+fmt(get(f),'',index===5?0:4)).join('\n')||f.state;
+        canvas.onblur=()=>box.hidden=true;
+        canvas.onkeydown=e=>{
+            if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+            e.preventDefault();e.stopPropagation();
+            seek(Number(el('seek').value)+(e.key==='ArrowLeft'?-1:1));
+            canvas.onfocus();
+        };
         canvas.onpointermove=e=>{
             const t=getTick(e),f=run.frames[t],series=plots[index][1];
             box.textContent=clock(t)+'\n'+(series.length?series.map(([name,get])=>name+'   '+fmt(get(f),'',index===5?0:4)).join('\n'):f.state);

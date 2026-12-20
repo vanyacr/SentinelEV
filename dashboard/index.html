@@ -19,12 +19,12 @@
  <button data-page="analytics"><i data-i="chart"></i>Analytics</button>
  <button data-page="review"><i data-i="list"></i>Missions</button>
  </nav>
- <div class="headerRight"><button id="present" title="Presentation mode (P)" aria-label="Presentation mode" aria-pressed="false"><i data-i="present"></i><span>Present</span></button>
+ <div class="headerRight"><button id="learn" aria-label="Help">?<span> Help</span></button><button id="present" title="Presentation mode (P)" aria-label="Presentation mode" aria-pressed="false"><i data-i="present"></i><span>Present</span></button>
  <button id="full" class="square" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen"><i data-i="full"></i></button></div>
 </header>
 <main>
  <div id="toolbar">
- <div class="project"><strong>Wipro Automotive <span>— SmartEV Challenge</span></strong><small id="source" aria-live="polite">Loading ECU recording…</small></div>
+ <div class="project"><strong>Wipro Automotive <span>— SmartEV Challenge</span></strong><b id="team">Vaishnavi Mudhole · Vanya</b><small id="source" aria-live="polite">Loading ECU recording…</small></div>
  <form id="runner">
  <label>Scenario<select id="scenario" required aria-label="Scenario">
  <option value="default">Default drive</option><option value="low-battery">Low battery</option>
@@ -98,7 +98,7 @@
     <div id="ticks"></div>
    </div>
    <select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
-   <button id="timeline"><i data-i="list"></i><span>Events</span></button>
+   <button id="guided">Guide</button><button id="timeline" aria-label="Recorded events"><i data-i="list"></i><span>Events</span></button>
   </div>
   <div id="eventStrip"></div>
  </article>
@@ -108,19 +108,37 @@
 <dialog id="editor">
  <div class="dialogHead"><h2><i data-i="edit"></i>Scenario editor</h2><button class="square" data-dismiss aria-label="Close editor">✕</button></div>
  <p>Build a private CSV for the C controller. Your original scenarios stay unchanged.</p>
+ <div class="split"><label>Load example <select id="example"></select></label><label>Initial SOC % <input id="chargeInput" type="number" min="0" max="100" step="any" required></label></div>
  <form id="builder">
- <label>Tick<input id="when" required type="number" min="0" max="70" value="0"></label>
+ <label>Time (s)<input id="when" required type="number" min="0" max="70" value="0"></label>
  <label>Event<select id="kind"></select></label>
- <label>Arguments<input id="args" required></label>
- <button>Add event</button>
+ <div id="fields"></div>
+ <button id="add">Add event</button>
  </form>
- <p id="syntax"></p>
+ <p id="syntax"></p><div id="rows"></div><button id="restore">Reset editor</button>
  <div class="split"><label for="csv">CSV preview · editable</label><button id="clear" type="button">New CSV</button></div>
- <textarea id="csv" rows="12" spellcheck="false" aria-label="Scenario CSV"></textarea>
+ <textarea id="csv" rows="5" spellcheck="false" aria-label="Scenario CSV"></textarea>
  <div id="editError" role="alert" hidden></div>
  <div class="split"><button id="download"><i data-i="save"></i>Export CSV</button>
- <button id="customRun" class="primary"><i data-i="bolt"></i>Run custom scenario</button></div>
+ <button id="customRun" class="primary"><i data-i="bolt"></i>Run ECU</button></div>
 </dialog>
 <dialog id="events"><div class="dialogHead"><h2>Recorded events</h2><button class="square" data-dismiss aria-label="Close events">✕</button></div><div id="eventList"></div></dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="dialogHead"><h2 id="helpTitle">How to use SentinelEV</h2><button data-dismiss>Close</button></div>
+<p>SentinelEV is a teaching model of an electric vehicle. Explore how a C controller responds to simulated roads, sensors and hazards.</p>
+<ol>
+<li>Choose a scenario and starting charge (Initial SOC, 0–100%). Select Run ECU to execute a new drive. The first default drive opens paused.</li>
+<li>Play or pause the recording with the round button. Restart with the curved arrow. Change the rate from 0.5× to 5×. Drag the timeline, select Events or step with ← and →.</li>
+<li>Use Guide for mission examples from this recording. Present (P) hides setup. Fullscreen (F) expands the page. Escape closes a dialog.</li>
+<li>In Editor choose an example or New CSV, set a time and event, fill in the fields and add it. Edit or delete rows, check the preview and run. Download to keep a copy.</li>
+<li><b class="good">Green</b> shows normal status or recovery, <b class="warn">amber</b> calls for attention and <b class="danger">red</b> marks a hazard or stop. A check mark shows the selected decision. A dash means unavailable.</li>
+<li>Systems explains alerts. Hover over a chart or focus it and use arrow keys. At the end scroll to the summary or open Missions. Compare requested, target and actual speed. Charge changes use percentage points. Incomplete travel means the final cell differs from the goal. NOT VERIFIED means the listed evidence is missing.</li>
+</ol>
+<h2>Inside the system</h2>
+<p class="cyan">Sensor simulator → pipes and CAN frames → ECU → safety decisions → telemetry → dashboard</p>
+<p>You configure CSV inputs and initial charge. Sensors and vehicle motion are simulated. Linux processes, pipes and local UDP sockets are real. C calculates speed, charge, routes and warnings. The browser receives the finished recording so pausing or repeating a moment cannot affect controller timing.</p>
+<h2>Technical terms</h2><div id="terms"></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Guided mission replay</h2><button data-dismiss>Close</button></div>
+<p>Jump to recorded evidence. A marker shows an observation, not a mission grade.</p><div id="steps"></div></dialog>
 </body>
 </html>
